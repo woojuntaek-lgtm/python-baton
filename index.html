@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101a24">
+<title>파이썬 지휘봉</title>
+<meta name="description" content="느린 언어가 어떻게 AI의 표준이 되었을까 — 통역사와 번역가, 문법 오류 실험, 지휘자와 연주자 경주, 가상환경 작업실 체험">
+<style>
+:root{--bg:#101a24;--card:#17253a;--card2:#1f3049;--fg:#eef3fa;--mut:#a3b3c9;--line:#2c405d;
+--py:#4b8bbe;--pyy:#ffd43b;--ok:#6fdc9a;--bad:#ff7d7d;--gold:#ffd166;--pur:#b79cff;--or:#ff9b5c}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;line-height:1.55}
+[hidden]{display:none!important}
+.wrap{max-width:560px;margin:0 auto;padding:12px 14px 40px}
+h1{font-size:1.2rem;margin:6px 0}
+h1 small{display:block;font-size:.76rem;color:var(--mut);font-weight:400}
+.tabs{display:flex;gap:5px;margin:10px 0}
+.tabs button{flex:1;padding:9px 2px;border:1px solid var(--line);background:var(--card);color:var(--mut);border-radius:10px;font-size:.84rem;font-weight:600}
+.tabs button.on{background:#244a6e;color:#fff;border-color:var(--pyy)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+h2{font-size:1rem;margin:2px 0 8px}
+.note{font-size:.86rem;color:var(--mut);margin:8px 0 0}
+.note b{color:var(--fg)}
+.btn{padding:11px 14px;border-radius:12px;border:0;background:linear-gradient(135deg,#306998,#4b8bbe);color:#fff;font-weight:800;font-size:.95rem;flex:1}
+.btn.sec{background:var(--card2);border:1px solid var(--line);color:var(--fg);font-weight:700}
+.btn.ok{background:#1f5a3c;border:1px solid #6fdc9a}
+.btn.no{background:#5a2626;border:1px solid #ff7d7d}
+.btn.sm{flex:none;padding:7px 11px;font-size:.82rem}
+.btn:disabled{opacity:.45}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row+.row{margin-top:8px}
+.pill{padding:7px 11px;border-radius:999px;border:1px solid var(--line);background:var(--card2);color:var(--fg);font-size:.84rem}
+.pill.on{border-color:var(--pyy);background:#4a401a;color:#fff}
+.say{background:#132c44;border-left:3px solid var(--py);border-radius:8px;padding:9px 11px;font-size:.92rem;margin-top:10px}
+.say b{color:#fff}
+.say.q{border-left-color:var(--or);background:#2e2118}
+.res{margin-top:10px;font-size:.92rem;border-radius:10px;padding:10px 12px}
+.res.g{background:#16352a;border:1px solid #2f7a52}
+.res.r{background:#3a1d1d;border:1px solid #8a3a3a}
+.res.y{background:#3a3218;border:1px solid #8a7a3a}
+/* 레인 */
+.lane{background:var(--card2);border-radius:10px;padding:9px 10px;margin-top:8px}
+.lane .hd{display:flex;justify-content:space-between;font-size:.88rem;font-weight:700}
+.lane .hd span:last-child{color:var(--mut);font-weight:400;font-variant-numeric:tabular-nums}
+.bar{height:14px;border-radius:7px;background:#0d1622;overflow:hidden;display:flex;margin-top:6px}
+.bar i{display:block;height:100%;width:0}
+.bar i.tr{background:#8a6bd6}.bar i.rd{background:#4fc08d}
+.lines{display:flex;gap:4px;margin-top:6px}
+.lines b{flex:1;text-align:center;font-size:.72rem;padding:3px 0;border-radius:6px;background:#0d1622;color:#55667f;font-weight:600}
+.lines b.on{background:#244a6e;color:#fff}
+.lines b.done{background:#1f5a3c;color:#dff}
+/* 코드 */
+.prog{display:flex;gap:6px;flex-wrap:wrap}
+.code{background:#0b1220;border:1px solid var(--line);border-radius:10px;padding:8px 0;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92rem;margin-top:8px}
+.code div{padding:2px 12px;display:flex;gap:10px;transition:background .2s}
+.code div span.n{color:#55667f;width:14px;text-align:right}
+.code div.scan{background:#2a2350}
+.code div.run{background:#1c3a5a}
+.code div.err{background:#5a2626}
+.code .s{color:#9fe49b}.code .f{color:#ffd43b}.code .v{color:#ffb3b3}
+.console{background:#05080e;border-radius:10px;padding:8px 12px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85rem;min-height:64px;margin-top:8px;white-space:pre-wrap;color:#d8e2f0}
+.console .e{color:#ff8a8a}.console .g{color:#7b8aa3}
+.stage{display:flex;gap:6px;margin-top:8px;font-size:.78rem}
+.stage span{flex:1;text-align:center;padding:6px 4px;border-radius:8px;background:var(--card2);color:var(--mut);border:1px solid var(--line)}
+.stage span.on{border-color:var(--pyy);color:#fff;background:#3a3420}
+.stage span.ok{border-color:#2f7a52;color:#cfe;background:#16352a}
+.stage span.bad{border-color:#8a3a3a;color:#fdd;background:#3a1d1d}
+.opts{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.opts button{text-align:left;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--fg);font-size:.9rem}
+.opts button.on{border-color:var(--pyy);background:#3a3420}
+.opts button.right{border-color:#6fdc9a;background:#16352a}
+.opts button.wrong{border-color:#ff7d7d;background:#3a1d1d}
+/* 이름표 */
+.vals{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+.vals button{position:relative;padding:22px 2px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--fg);font-family:ui-monospace,Menlo,monospace;font-size:.9rem}
+.vals button .tag{position:absolute;top:-9px;left:50%;transform:translateX(-50%) rotate(-6deg);background:var(--pyy);color:#222;font-weight:800;border-radius:5px;padding:0 8px;font-size:.85rem;opacity:0;transition:opacity .25s}
+.vals button.on{border-color:var(--pyy)}
+.vals button.on .tag{opacity:1}
+.vals button.bad{border-color:#ff7d7d;background:#3a1d1d}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+.big{font-size:1.05rem;text-align:center;margin-top:10px}
+/* 오케스트라 */
+.grid{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;margin-top:6px}
+.grid i{aspect-ratio:1;border-radius:4px;background:#0d1622;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:.62rem;color:#55667f;transition:background .15s}
+.grid i.done{background:#2f6a4a;color:#cfe}
+.grid i.cur{background:var(--pyy);color:#222}
+.grid i.wave{background:#8a6bd6;color:#fff}
+.ticker{font-size:.8rem;color:var(--mut);margin-top:6px;min-height:1.3em}
+.ticker b{color:var(--pyy)}
+.sl{display:grid;grid-template-columns:110px 1fr 46px;gap:8px;align-items:center;font-size:.86rem;margin-top:6px}
+.sl input{width:100%}
+.sl span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.duo .c{background:var(--card2);border-radius:10px;padding:9px 10px}
+.duo .c .sl{grid-template-columns:1fr;gap:2px}
+.duo .num{font-size:1.5rem;font-weight:800;text-align:center;color:var(--gold)}
+/* 작업실 */
+.rooms{display:grid;gap:8px;margin-top:10px}
+.rooms.two{grid-template-columns:1fr 1fr}
+.room{background:var(--card2);border:2px dashed var(--line);border-radius:12px;padding:9px 10px;min-height:96px}
+.room.vv{border-style:solid;border-color:#4b8bbe}
+.room .t{font-weight:800;font-size:.9rem}
+.room .shelf{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+.chip{padding:3px 8px;border-radius:999px;font-size:.78rem;font-weight:700;background:#33476a}
+.chip.v1{background:#6b4fb0}.chip.v2{background:#b0754f}
+.room .st{font-size:.82rem;margin-top:6px;color:var(--mut)}
+.cmd{display:flex;gap:6px;align-items:center;background:#05080e;border-radius:9px;padding:7px 8px 7px 12px;margin-top:6px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.84rem}
+.cmd code{flex:1;color:#d8e2f0;overflow-x:auto;white-space:nowrap}
+.cmd button{flex:none;border:1px solid var(--line);background:var(--card2);color:var(--fg);border-radius:7px;font-size:.75rem;padding:4px 8px}
+.cmd .k{color:#7b8aa3;font-size:.72rem;display:block}
+.vsc{background:#1e1e1e;border-radius:10px;overflow:hidden;margin-top:8px;border:1px solid #333}
+.vsc .ed{padding:10px 12px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.88rem;color:#d4d4d4}
+.vsc .ed .kw{color:#c586c0}
+.vsc .sb{background:#007acc;color:#fff;font-size:.78rem;padding:4px 10px;display:flex;justify-content:space-between}
+.vsc .term{background:#181818;border-top:1px solid #333;padding:8px 12px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.8rem;min-height:44px;white-space:pre-wrap;color:#ccc}
+.sum{margin-top:12px;background:linear-gradient(135deg,#1d3a58,#3a3418);border-radius:14px;padding:12px 14px}
+.sum ol{margin:4px 0;padding-left:20px;font-size:.92rem}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:.88rem;margin-top:6px}
+.facts b{color:var(--pyy)}
+.mine{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.mine div{display:flex;justify-content:space-between;gap:8px;background:var(--card2);border-radius:10px;padding:8px 10px;font-size:.88rem}
+.mine button{border:0;background:none;color:var(--mut);font-size:.9rem}
+input[type=text]{flex:1;min-width:0;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#0d1622;color:var(--fg);font-size:.92rem}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#000c;color:#fff;padding:10px 16px;border-radius:999px;font-size:.9rem;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+footer{text-align:center;color:var(--mut);font-size:.78rem;margin-top:18px}
+footer a{color:var(--mut)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>🪄 파이썬 지휘봉<small>느린 언어가 어떻게 인공지능의 표준이 되었을까?</small></h1>
+<div class="tabs">
+  <button class="on" data-tab="t1">① 실행</button>
+  <button data-tab="t2">② 지휘</button>
+  <button data-tab="t3">③ 작업실</button>
+  <button data-tab="t4">④ 한눈에</button>
+</div>
+
+<!-- ① 실행 -->
+<section id="tab-t1">
+  <div class="card">
+    <h2>📖 번역가 vs 🗣️ 통역사</h2>
+    <p class="note" style="margin-top:0">다섯 줄짜리 외국어 책을 읽는다고 해 보세요. <b>번역가</b>는 책 전체를 먼저 번역한 뒤 읽게 해 주고(컴파일 방식, C·C++), <b>통역사</b>는 한 줄 읽을 때마다 바로 통역합니다(인터프리터 방식, 파이썬).</p>
+    <div class="lane">
+      <div class="hd"><span>📖 번역가 (컴파일)</span><span id="cT">대기</span></div>
+      <div class="bar"><i class="tr" id="cBarT"></i><i class="rd" id="cBarR"></i></div>
+      <div class="lines" id="cLines"></div>
+    </div>
+    <div class="lane">
+      <div class="hd"><span>🗣️ 통역사 (인터프리터)</span><span id="iT">대기</span></div>
+      <div class="bar"><i class="rd" id="iBar" style="background:#4b8bbe"></i></div>
+      <div class="lines" id="iLines"></div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn" id="rRun">▶ 읽기 시작</button>
+      <button class="btn sec" id="rFix" disabled>✏️ 한 줄 고치고 다시</button>
+    </div>
+    <div id="rMsg"></div>
+  </div>
+
+  <div class="card">
+    <h2>🔍 파이썬의 숨은 한 단계 — 오류 실험</h2>
+    <p class="note" style="margin-top:0">파이썬은 실행하기 전에 코드를 한 번 훑어 <b>바이트코드</b>(컴퓨터가 읽기 쉬운 중간 형태)로 바꿉니다. 그다음 <b>파이썬 가상 머신</b>이 한 줄씩 실행하지요. 아래 두 줄짜리 파일로 실험해 보세요.</p>
+    <div class="prog" style="margin-top:8px">
+      <button class="pill on" data-p="0">정상 코드</button>
+      <button class="pill" data-p="1">괄호를 깜빡</button>
+      <button class="pill" data-p="2">없는 변수</button>
+    </div>
+    <div class="code" id="code"></div>
+    <div id="guess"></div>
+    <div class="stage"><span id="sg1">① 바이트코드로 바꾸기<br>(문법 검사)</span><span id="sg2">② 가상 머신이<br>한 줄씩 실행</span></div>
+    <div class="console" id="con"><span class="g">실행 결과가 여기에 나옵니다</span></div>
+    <div class="row" style="margin-top:8px"><button class="btn" id="run">▶ 실행</button></div>
+    <div id="runMsg"></div>
+  </div>
+</section>
+
+<!-- ② 지휘 -->
+<section id="tab-t2" hidden>
+  <div class="card">
+    <h2>🏷️ 변수는 상자가 아니라 이름표</h2>
+    <div class="row"><button class="pill on" id="mPy">🐍 파이썬</button><button class="pill" id="mC">⚙️ C 언어</button></div>
+    <p class="note" id="vNote"></p>
+    <div class="vals" id="vals"></div>
+    <div class="big mono" id="vOut"></div>
+    <div id="vMsg"></div>
+  </div>
+
+  <div class="card">
+    <h2>🏁 천만 개 더하기 경주</h2>
+    <p class="note" style="margin-top:0">칸 하나가 숫자 묶음입니다. <b>🐍 반복문</b>은 한 칸씩 "해석 → 이름표 확인 → 더하기"를 되풀이하고, <b>🎻 넘파이</b>는 C 언어로 만든 연주자들에게 한꺼번에 맡깁니다.</p>
+    <div class="row" style="margin-top:8px" id="nSel">
+      <span class="note" style="margin:0">숫자 개수</span>
+      <button class="pill" data-n="1000">1천</button>
+      <button class="pill" data-n="100000">10만</button>
+      <button class="pill on" data-n="10000000">1천만</button>
+    </div>
+    <div class="lane"><div class="hd"><span>🐍 파이썬 반복문 (하나씩)</span><span id="lT">-</span></div><div class="grid" id="gL"></div><div class="ticker" id="tick"></div></div>
+    <div class="lane"><div class="hd"><span>🎻 넘파이 (한꺼번에)</span><span id="nT">-</span></div><div class="grid" id="gN"></div></div>
+    <div class="row" style="margin-top:10px"><button class="btn" id="race">🏁 경주 시작</button></div>
+    <p class="note" id="raceNote">※ 화면은 실제보다 10배 느리게 보여 줍니다. 시간은 대본의 측정 예시(1천만 개: 반복문 약 0.67초, 넘파이 약 0.006초)를 개수에 비례해 어림한 값이며, <b>컴퓨터 환경에 따라 다릅니다</b>.</p>
+    <div id="raceMsg"></div>
+  </div>
+
+  <div class="card">
+    <h2>❓ 퀴즈 — 누구의 속도?</h2>
+    <div class="say q">"파이썬으로 작성한 인공지능 학습 코드는 계산 <b>전부</b>가 파이썬의 속도로 돌아간다."</div>
+    <div class="row" style="margin-top:10px"><button class="btn ok" data-ox="o">⭕ 맞다</button><button class="btn no" data-ox="x">❌ 틀리다</button></div>
+    <div id="oxMsg"></div>
+  </div>
+
+  <div class="card">
+    <h2>⏱️ 사람의 시간까지 세어 보면</h2>
+    <p class="note" style="margin-top:0">AI 연구는 <b>시도 → 틀림 → 고침</b>의 반복입니다. 하루 8시간 동안 몇 번 시도할 수 있을까요? 숫자를 바꿔 보세요. <span style="color:#7b8aa3">(예시용 숫자)</span></p>
+    <div class="duo">
+      <div class="c"><b>⚙️ 계산은 빠르지만 고치기 번거로움</b>
+        <div class="sl"><span>고치는 시간 <b id="aFv"></b>분</span><input type="range" id="aF" min="5" max="60" value="40"></div>
+        <div class="sl"><span>계산 시간 <b id="aCv"></b>분</span><input type="range" id="aC" min="1" max="30" value="2"></div>
+        <div class="num" id="aN"></div></div>
+      <div class="c"><b>🐍 파이썬 + 빠른 라이브러리</b>
+        <div class="sl"><span>고치는 시간 <b id="bFv"></b>분</span><input type="range" id="bF" min="5" max="60" value="10"></div>
+        <div class="sl"><span>계산 시간 <b id="bCv"></b>분</span><input type="range" id="bC" min="1" max="30" value="3"></div>
+        <div class="num" id="bN"></div></div>
+    </div>
+    <div class="say" id="hMsg"></div>
+  </div>
+</section>
+
+<!-- ③ 작업실 -->
+<section id="tab-t3" hidden>
+  <div class="card">
+    <h2>🔥 의존성 지옥 체험</h2>
+    <p class="note" style="margin-top:0">프로젝트 <b>A</b>는 라이브러리 X의 <b>옛 버전 1.0</b>, 프로젝트 <b>B</b>는 <b>새 버전 2.0</b>이 필요합니다. 차례로 설치하고 실행해 보세요.</p>
+    <div class="row" style="margin-top:8px"><button class="pill on" id="envG">🏠 한 방에 다 설치</button><button class="pill" id="envV">🚪 프로젝트마다 작업실</button></div>
+    <div class="rooms" id="rooms"></div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn sec sm" id="insA">A에 X 1.0 설치</button>
+      <button class="btn sec sm" id="insB">B에 X 2.0 설치</button>
+    </div>
+    <div class="row"><button class="btn sm" id="runA">▶ A 실행</button><button class="btn sm" id="runB">▶ B 실행</button><button class="btn sec sm" id="envReset">↺ 처음부터</button></div>
+    <div id="envMsg"></div>
+  </div>
+
+  <div class="card">
+    <h2>🧰 작업실 만들기 — 만들고, 켜면 끝</h2>
+    <div class="row"><button class="pill on" data-k="venv">venv (기본)</button><button class="pill" data-k="conda">아나콘다 conda</button></div>
+    <div id="cmds"></div>
+    <p class="note" id="cmdNote"></p>
+  </div>
+
+  <div class="card">
+    <h2>🧑‍💻 VS Code: "분명히 설치했는데?!"</h2>
+    <p class="note" style="margin-top:0">넘파이를 <b>myai</b> 작업실에 설치했습니다. VS Code가 어느 작업실의 파이썬을 쓸지 골라 보세요. (실제로는 <span class="mono">Ctrl+Shift+P</span> → <b>Python: Select Interpreter</b>)</p>
+    <div class="opts" id="interp"></div>
+    <div class="vsc">
+      <div class="ed"><span class="kw">import</span> numpy <span class="kw">as</span> np<br>print(np.arange(5).sum())</div>
+      <div class="sb"><span id="sbI">🐍 인터프리터 선택 안 됨</span><span>main.py</span></div>
+      <div class="term" id="term">▶ 인터프리터를 고르면 실행합니다</div>
+    </div>
+    <div id="vscMsg"></div>
+  </div>
+</section>
+
+<!-- ④ 한눈에 -->
+<section id="tab-t4" hidden>
+  <div class="card">
+    <h2>🧭 오늘의 질문</h2>
+    <div class="say q"><b>느리다는 언어가 어떻게 인공지능의 표준이 되었을까?</b></div>
+    <div class="say">느려서 쓰는 게 아니라, <b>느린 부분을 빠른 부분에 맡길 줄 알아서</b> 씁니다. 컴퓨터 시간은 C로 만든 연주자들이, 사람 시간은 파이썬이 아껴 줍니다.</div>
+  </div>
+  <div class="card">
+    <h2>🐍 파이썬은 어디서 왔나</h2>
+    <div class="facts">
+      <b>1989년</b><span>네덜란드 프로그래머 귀도 반 로섬이 크리스마스 무렵 취미로 만들기 시작</span>
+      <b>1991년</b><span>처음 공개</span>
+      <b>이름</b><span>뱀이 아니라 영국 코미디 프로그램 「몬티 파이튼」에서 따왔다고 알려짐</span>
+      <b>정신</b><span>쉽고 읽기 편하게 — "인생은 짧으니 파이썬이 필요하다"</span>
+    </div>
+  </div>
+  <div class="card">
+    <h2>📌 길잡이 네 가지 → 세 줄 정리</h2>
+    <div class="sum"><ol>
+      <li>파이썬은 코드를 <b>바이트코드</b>로 바꾼 뒤 한 줄씩 실행합니다. <b>문법 오류는 실행 전에</b>, 실행 오류는 실행 중에 만납니다.</li>
+      <li>타입을 적지 않는 <b>이름표</b> 방식은 편하지만 느립니다. 그만큼의 일은 <b>C로 만든 라이브러리</b>(연주자)가 대신 맡고, 파이썬은 <b>지휘자</b>가 됩니다.</li>
+      <li>프로젝트마다 <b>가상환경(작업실)</b>을 따로 만들면 라이브러리 버전 충돌을 막을 수 있습니다. 편집기에서는 어느 작업실의 파이썬인지 꼭 확인!</li>
+    </ol></div>
+    <p class="note">💡 습관 하나: 반복문으로 하나씩 처리하기보다 <b>라이브러리에 한꺼번에 맡기기</b>.</p>
+  </div>
+  <div class="card">
+    <h2>🤔 생각해 볼 질문</h2>
+    <p class="note" style="margin-top:0">겉은 쉽고 속은 복잡한 도구 — <b>쉬운 입구 뒤에서 어려운 일을 대신해 주는 것</b>에는 무엇이 있을까요? 떠오르는 것을 적어 보세요. (이 기기에만 저장)</p>
+    <div class="row" style="margin-top:8px"><input type="text" id="myIn" maxlength="40" placeholder="예: 스마트폰 앱 — 버튼 하나 뒤에 엄청난 일"><button class="btn sm" id="myAdd">추가</button></div>
+    <div class="mine" id="mine"></div>
+  </div>
+</section>
+
+<footer>© 2026 정필 수심명 · <a href="https://blog.naver.com/omyman" target="_blank" rel="noopener">blog.naver.com/omyman</a><br>파이썬 01 부록 · 인터넷 없이 동작</footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(()=>{
+'use strict';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),1800);}
+const vib=n=>{try{navigator.vibrate&&navigator.vibrate(n);}catch(e){}};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ===== ① 번역가 vs 통역사 ===== */
+const NL=5;$('#cLines').innerHTML=$('#iLines').innerHTML=Array.from({length:NL},(_,i)=>`<b>${i+1}줄</b>`).join('');
+let rBusy=false,rRound=0;
+async function readRace(fix){if(rBusy)return;rBusy=true;$('#rRun').disabled=$('#rFix').disabled=true;rRound++;
+  const cL=$$('#cLines b'),iL=$$('#iLines b'),TR=1800,RD=90,IL=560;  // 번역 1.8s 후 줄당 0.09s / 통역 줄당 0.56s
+  [...cL,...iL].forEach(b=>b.className='');$('#cBarT').style.width=$('#cBarR').style.width=$('#iBar').style.width='0';
+  $('#rMsg').innerHTML='';const t0=performance.now();let cFirst=null,cEnd=null,iFirst=null,iEnd=null;
+  const total=TR+RD*NL;
+  await new Promise(res=>{function f(){const t=performance.now()-t0;
+      // 번역가
+      $('#cBarT').style.width=Math.min(t,TR)/total*100+'%';
+      if(t<TR){$('#cT').textContent=`번역 중… ${(t/1000).toFixed(1)}초`;}
+      else{const k=Math.min(NL,Math.floor((t-TR)/RD)+1);$('#cBarR').style.width=Math.min(t-TR,RD*NL)/total*100+'%';
+        cL.forEach((b,i)=>b.className=i<k?'done':'');if(cFirst===null)cFirst=TR+RD;if(k>=NL&&cEnd===null)cEnd=total;
+        $('#cT').textContent=cEnd?`끝 ${(cEnd/1000).toFixed(2)}초`:`읽는 중… ${(t/1000).toFixed(1)}초`;}
+      // 통역사
+      const ki=Math.min(NL,Math.floor(t/IL));$('#iBar').style.width=Math.min(t,IL*NL)/(IL*NL)*100+'%';
+      iL.forEach((b,i)=>b.className=i<ki?'done':i===ki&&ki<NL?'on':'');if(ki>=1&&iFirst===null)iFirst=IL;if(ki>=NL&&iEnd===null)iEnd=IL*NL;
+      $('#iT').textContent=iEnd?`끝 ${(iEnd/1000).toFixed(2)}초`:`통역하며 읽는 중… ${(t/1000).toFixed(1)}초`;
+      if(cEnd&&iEnd)res();else requestAnimationFrame(f);}f();});
+  $('#rMsg').innerHTML=fix
+    ?`<div class="say q">✏️ 한 줄만 고쳤는데 <b>번역가는 책 전체를 처음부터 다시 번역</b>했습니다(${rRound}번째). 통역사는 번역을 기다릴 필요 없이 <b>바로 다시 읽기 시작</b>합니다. 고치고 확인하기를 자주 하는 사람에게 통역사 방식이 편한 이유입니다.</div>`
+    :`<div class="say">📖 번역가: 첫 줄을 읽기까지 <b>${(cFirst/1000).toFixed(2)}초</b> 기다렸지만, 번역 뒤에는 순식간에 읽습니다.<br>🗣️ 통역사: <b>${(iFirst/1000).toFixed(2)}초</b> 만에 첫 줄 결과! 대신 매번 통역하느라 다 읽는 데는 <b>${(iEnd/1000).toFixed(2)}초</b>로, 번역가(${(cEnd/1000).toFixed(2)}초)보다 늦습니다 — <b>파이썬이 느린 첫 번째 이유</b>.</div>`;
+  rBusy=false;$('#rRun').disabled=$('#rFix').disabled=false;}
+$('#rRun').onclick=()=>{rRound=0;readRace(false);};
+$('#rFix').onclick=()=>readRace(true);
+
+/* ===== ① 오류 실험 ===== */
+const PROGS=[
+ {l:['<span class="f">print</span>(<span class="s">"시작"</span>)','<span class="f">print</span>(<span class="s">"끝"</span>)'],kind:'ok',ans:2},
+ {l:['<span class="f">print</span>(<span class="s">"시작"</span>)','<span class="f">print</span>(<span class="s">"끝"</span>&nbsp;&nbsp;<span style="color:#ff7d7d">← 닫는 괄호 깜빡!</span>'],kind:'syn',ans:0},
+ {l:['<span class="f">print</span>(<span class="s">"시작"</span>)','<span class="f">print</span>(<span class="v">점수</span>)&nbsp;&nbsp;<span style="color:#7b8aa3">← 만든 적 없는 이름</span>'],kind:'name',ans:1}];
+const GUESS=['아무것도 출력되지 않는다','"시작"만 출력되고 둘째 줄에서 멈춘다','"시작"과 "끝"이 모두 출력된다'];
+let pi=0,pick=null,running=false;
+function drawProg(){const p=PROGS[pi];$('#code').innerHTML=p.l.map((s,i)=>`<div id="ln${i}"><span class="n">${i+1}</span><span>${s}</span></div>`).join('');
+  $('#con').innerHTML='<span class="g">실행 결과가 여기에 나옵니다</span>';['#sg1','#sg2'].forEach(s=>$(s).className='');$('#runMsg').innerHTML='';pick=null;
+  $('#guess').innerHTML=`<div class="say q" style="margin-top:8px">🤔 실행하면 어떻게 될까요? 먼저 골라 보세요.</div><div class="opts">${GUESS.map((g,i)=>`<button data-g="${i}">${['가','나','다'][i]}. ${g}</button>`).join('')}</div>`;
+  $$('#guess .opts button').forEach(b=>b.onclick=()=>{if(running)return;pick=+b.dataset.g;$$('#guess .opts button').forEach(x=>x.classList.toggle('on',x===b));});}
+$$('.prog .pill').forEach(b=>b.onclick=()=>{if(running)return;$$('.prog .pill').forEach(x=>x.classList.toggle('on',x===b));pi=+b.dataset.p;drawProg();});
+$('#run').onclick=async()=>{if(running)return;running=true;$('#run').disabled=true;const p=PROGS[pi],con=$('#con');
+  con.innerHTML='';['#sg1','#sg2'].forEach(s=>$(s).className='');$('#runMsg').innerHTML='';
+  $$('#code div').forEach(d=>d.className='');
+  // 1단계: 바이트코드 (문법 검사) — 모든 줄을 먼저 훑는다
+  $('#sg1').className='on';
+  for(let i=0;i<2;i++){const d=$('#ln'+i);d.className='scan';await sleep(450);
+    if(p.kind==='syn'&&i===1){d.className='err';$('#sg1').className='bad';vib(80);
+      con.innerHTML=`<span class="e">  File "main.py", line 2\n    print("끝"\n         ^\nSyntaxError: '(' was never closed</span>`;break;}
+    d.className='';}
+  if(p.kind!=='syn'){$('#sg1').className='ok';await sleep(250);
+    con.innerHTML='<span class="g">(바이트코드 완성 — __pycache__ 폴더에 .pyc로 남기도 합니다)</span>\n';
+    $('#sg2').className='on';
+    for(let i=0;i<2;i++){const d=$('#ln'+i);d.className='run';await sleep(500);
+      if(p.kind==='name'&&i===1){d.className='err';$('#sg2').className='bad';vib(80);con.innerHTML+=`<span class="e">Traceback (most recent call last):\n  File "main.py", line 2, in &lt;module&gt;\nNameError: name '점수' is not defined</span>`;break;}
+      con.innerHTML+=i===0?'시작\n':'끝\n';d.className='';}
+    if(p.kind==='ok')$('#sg2').className='ok';}
+  const got=p.ans,okG=pick===got;
+  $$('#guess .opts button').forEach((b,i)=>{b.classList.remove('on');if(i===got)b.classList.add('right');else if(i===pick)b.classList.add('wrong');});
+  const why=p.kind==='syn'?'첫 줄이 멀쩡해도 <b>실행 전</b> 바이트코드로 바꾸는 단계에서 문법 오류가 먼저 걸립니다. 그래서 "시작"조차 출력되지 않습니다.'
+    :p.kind==='name'?'문법은 맞으니 바이트코드는 무사히 만들어집니다. 첫 줄이 실행되어 "시작"이 나오고, 둘째 줄을 <b>실행하는 중</b>에 오류로 멈춥니다.'
+    :'문법 검사도 통과하고, 가상 머신이 두 줄을 차례로 실행했습니다.';
+  $('#runMsg').innerHTML=`<div class="res ${pick===null?'y':okG?'g':'r'}">${pick===null?'정답':okG?'🎉 맞혔습니다!':'아쉽네요!'} → <b>${['가','나','다'][got]}. ${GUESS[got]}</b><br>${why}</div>`+(p.kind!=='ok'?'<div class="say">📌 <b>문법 오류는 실행 전에, 실행 오류는 실행 중에</b> 만납니다.</div>':'');
+  running=false;$('#run').disabled=false;};
+
+/* ===== ② 이름표 ===== */
+const VALS=[['10','int','정수','를'],['"안녕"','str','글자','를'],['3.14','float','소수','를'],['[1, 2, 3]','list','목록','을']];
+let lang='py',cur=0;
+function drawVals(){$('#vals').innerHTML=VALS.map((v,i)=>`<button data-i="${i}" class="${i===cur?'on':''}"><span class="tag">a</span>${esc(v[0])}</button>`).join('');
+  $$('#vals button').forEach(b=>b.onclick=()=>setVal(+b.dataset.i));
+  $('#vNote').innerHTML=lang==='py'?'값을 눌러 이름표 <b>a</b>를 옮겨 붙여 보세요. 파이썬은 타입을 적지 않아도 <b>값을 보고 알아서</b> 판단합니다.':'C 언어는 <b>int a = 10;</b> 처럼 "이 상자에는 정수만"이라고 먼저 선언합니다. 다른 값을 넣어 보세요.';
+  showVal();}
+function showVal(){const v=VALS[cur];$('#vOut').innerHTML=lang==='py'?`a = ${esc(v[0])}<br><span style="color:#a3b3c9;font-size:.85rem">type(a) → ${v[1]} (${v[2]})</span>`:`int a = ${esc(VALS[0][0])};`;}
+function setVal(i){const b=$$('#vals button')[i];
+  if(lang==='c'&&i!==0){b.classList.add('bad');vib(60);setTimeout(()=>b.classList.remove('bad'),600);
+    $('#vMsg').innerHTML=`<div class="res r">⛔ 컴파일 오류: <b>int</b>(정수) 상자에는 ${esc(VALS[i][0])}(${VALS[i][2]})${VALS[i][3]} 넣을 수 없습니다. 타입을 미리 정해 두었으니 번역가가 미리 막아 줍니다 — 대신 빠르게 실행됩니다.</div>`;return;}
+  cur=lang==='c'?0:i;drawVals();
+  $('#vMsg').innerHTML=lang==='py'?`<div class="say">🏷️ 같은 이름표 <b>a</b>를 ${VALS[cur][2]}에 붙였습니다. 편하지요? 그런데 통역사는 한 줄 읽을 때마다 <b>"a가 지금 무엇을 가리키지?"</b>를 매번 확인해야 합니다 — <b>파이썬이 느린 두 번째 이유</b>.</div>`:'';}
+$('#mPy').onclick=()=>{lang='py';$('#mPy').classList.add('on');$('#mC').classList.remove('on');$('#vMsg').innerHTML='';drawVals();};
+$('#mC').onclick=()=>{lang='c';cur=0;$('#mC').classList.add('on');$('#mPy').classList.remove('on');$('#vMsg').innerHTML='';drawVals();};
+
+/* ===== ② 경주 ===== */
+const CELLS=40;let N=10000000,racing=false;
+$('#gL').innerHTML=$('#gN').innerHTML=Array.from({length:CELLS},()=>'<i></i>').join('');
+const fmtMs=ms=>ms<0.01?'0.01ms 미만':ms<1?ms.toFixed(2)+'ms':ms<1000?Math.round(ms)+'ms':(ms/1000).toFixed(2)+'초';
+const kN=n=>n>=10000000?'1천만':n>=100000?'10만':'1천';
+function estimate(){return{loop:N*67e-6,np:N*0.6e-6+0.004};} // ms (넘파이는 부르는 데 드는 고정 시간이 조금 있음)
+function raceLabels(){const e=estimate();$('#lT').textContent='약 '+fmtMs(e.loop);$('#nT').textContent='약 '+fmtMs(e.np);}
+$$('#nSel .pill').forEach(b=>b.onclick=()=>{if(racing)return;$$('#nSel .pill').forEach(x=>x.classList.toggle('on',x===b));N=+b.dataset.n;raceLabels();resetGrid();$('#raceMsg').innerHTML='';});
+function resetGrid(){$$('#gL i,#gN i').forEach(i=>{i.className='';i.textContent='';});$('#tick').innerHTML='';}
+$('#race').onclick=async()=>{if(racing)return;racing=true;$('#race').disabled=true;resetGrid();$('#raceMsg').innerHTML='';
+  const e=estimate(),slow=10,gL=$$('#gL i'),gN=$$('#gN i');
+  // 화면 시간(최소한 보이도록): 반복문은 실제×10, 단 최소 2.4초·최대 8초 / 넘파이는 실제×10, 최소 0.35초
+  const dL=Math.min(8000,Math.max(2400,e.loop*slow)),dN=Math.max(350,Math.min(dL/20,e.np*slow*40));
+  const t0=performance.now(),steps=['해석','이름표 확인: 정수?','더하기'];let npDone=false;
+  await new Promise(res=>{function f(){const t=performance.now()-t0;
+      if(!npDone){const p=Math.min(1,t/dN);gN.forEach(i=>i.className=p<1?'wave':'done');if(p<1)gN.forEach(i=>i.textContent='♪');
+        if(p>=1){npDone=true;gN.forEach(i=>i.textContent='');}}
+      const k=Math.min(CELLS,Math.floor(t/dL*CELLS));gL.forEach((i,j)=>{i.className=j<k?'done':j===k?'cur':'';i.textContent=j===k?'🐍':'';});
+      if(k<CELLS){const s=Math.floor(t/90)%3;$('#tick').innerHTML=`칸 ${k+1}/${CELLS}: <b>${steps[s]}</b> → 다음 칸…`;requestAnimationFrame(f);}
+      else{$('#tick').innerHTML='✅ 끝!';res();}}f();});
+  const ratio=Math.round(e.loop/e.np);
+  $('#raceMsg').innerHTML=`<div class="res g">🏆 <b>넘파이 승!</b> ${kN(N)} 개 더하기 어림값 — 반복문 ${fmtMs(e.loop)} · 넘파이 ${fmtMs(e.np)}. 약 <b>${ratio>=100?'100배':ratio+'배'}</b> 차이(환경마다 수십~백 배 이상).${N<100000?' 숫자가 적으면 넘파이를 부르는 준비 시간이 드러나 차이가 줄어듭니다 — 많을수록 연주자에게 맡기는 효과가 커집니다.':''}</div>
+  <div class="say">🎼 비밀: 넘파이에 맡기면 실제 계산은 <b>파이썬이 하지 않습니다</b>. 안쪽의 <b>C 언어 코드</b>(번역이 끝난 빠른 연주자)가 한꺼번에 계산하고, 파이썬은 <b>지휘자</b>처럼 손짓 한 번으로 "누가 언제 연주할지"만 정합니다. 인공지능 도구들도 안쪽은 C++·그래픽 카드용 코드, 겉에는 파이썬 입구가 붙어 있다고 알려져 있습니다.</div>`;
+  vib([30,40,60]);racing=false;$('#race').disabled=false;};
+
+/* ===== ② 퀴즈 ===== */
+$$('[data-ox]').forEach(b=>b.onclick=()=>{const ok=b.dataset.ox==='x';vib(ok?[30,40,60]:80);
+  $('#oxMsg').innerHTML=`<div class="res ${ok?'g':'r'}">${ok?'🎉 정답! <b>틀린 설명</b>입니다.':'아쉽네요. 정답은 <b>틀리다</b>입니다.'} 파이썬 줄은 <b>지휘</b>를 맡고, 무거운 계산은 대부분 안쪽 라이브러리(연주자)에서 돌아갑니다.<br>그래서 반복문으로 직접 하나씩 짜면 다시 느려집니다 — <b>라이브러리에 한꺼번에 맡기는 습관</b>이 중요합니다.</div>`;});
+
+/* ===== ② 사람의 시간 ===== */
+function hTime(){const g=id=>+$('#'+id).value;['aF','aC','bF','bC'].forEach(k=>$('#'+k+'v').textContent=g(k));
+  const a=Math.floor(480/(g('aF')+g('aC'))),b=Math.floor(480/(g('bF')+g('bC')));
+  $('#aN').textContent=a+'번';$('#bN').textContent=b+'번';
+  $('#hMsg').innerHTML=b>a?`계산이 조금 늦어도 <b>고치는 시간이 짧으면</b> 하루에 <b>${b-a}번</b> 더 시도해 볼 수 있습니다. 컴퓨터 시간은 연주자들이, <b>사람 시간은 파이썬이</b> 아껴 줍니다.`:b===a?'시도 횟수가 같아졌습니다. 고치는 시간과 계산 시간을 함께 봐야 합니다.':`이 설정에서는 왼쪽이 <b>${a-b}번</b> 더 많습니다. 계산이 아주 무겁다면 계산 시간이 더 중요해지지요 — 그래서 무거운 부분은 빠른 라이브러리에 맡깁니다.`;}
+['aF','aC','bF','bC'].forEach(k=>$('#'+k).addEventListener('input',hTime));
+
+/* ===== ③ 의존성 지옥 ===== */
+let mode='g',ins={A:false,B:false},order=[];
+function libsIn(room){ // 전역: 마지막 설치가 이김
+  if(mode==='g'){if(!order.length)return[];return[order[order.length-1]];}
+  return ins[room]?[room==='A'?'1.0':'2.0']:[];}
+function drawRooms(){const r=$('#rooms');
+  if(mode==='g'){const l=libsIn('G');r.className='rooms';
+    r.innerHTML=`<div class="room"><div class="t">🏠 내 컴퓨터 (한 방에 다)</div><div class="st">프로젝트 A 📁 · 프로젝트 B 📁 가 같은 도구함을 씁니다</div><div class="shelf">${l.map(v=>`<span class="chip ${v==='1.0'?'v1':'v2'}">X ${v}</span>`).join('')||'<span class="st">도구함 비어 있음</span>'}</div></div>`;}
+  else{r.className='rooms two';r.innerHTML=['A','B'].map(k=>{const l=libsIn(k);return `<div class="room vv"><div class="t">🚪 작업실 ${k}</div><div class="st">프로젝트 ${k} 전용 도구함</div><div class="shelf">${l.map(v=>`<span class="chip ${v==='1.0'?'v1':'v2'}">X ${v}</span>`).join('')||'<span class="st">비어 있음</span>'}</div></div>`;}).join('');}}
+function install(k){const v=k==='A'?'1.0':'2.0';ins[k]=true;
+  if(mode==='g'){const prev=order[order.length-1];order.push(v);
+    $('#envMsg').innerHTML=prev&&prev!==v?`<div class="res y">⚠️ 한 컴퓨터에 X는 한 버전만! <b>X ${prev}</b>을 지우고 <b>X ${v}</b>로 바꿨습니다.</div>`:`<div class="say">📦 X ${v} 설치 완료.</div>`;}
+  else $('#envMsg').innerHTML=`<div class="say">📦 작업실 ${k} 안에만 X ${v} 설치. 다른 작업실은 그대로입니다.</div>`;
+  drawRooms();}
+function runP(k){const need=k==='A'?'1.0':'2.0',have=mode==='g'?libsIn('G'):libsIn(k);
+  if(!have.length){$('#envMsg').innerHTML=`<div class="res r">❌ 프로젝트 ${k}: X가 없습니다. 먼저 설치하세요.</div>`;return;}
+  if(have[0]===need){vib(30);$('#envMsg').innerHTML=`<div class="res g">✅ 프로젝트 ${k} 정상 실행 (X ${need} 사용)</div>`+(mode==='v'&&ins.A&&ins.B?'<div class="say">🛡️ 작업실을 나누니 A와 B가 <b>둘 다</b> 돌아갑니다. 가상환경은 서로 충돌하지 않게 막아 주는 <b>방어막</b>입니다.</div>':'');}
+  else{vib(80);$('#envMsg').innerHTML=`<div class="res r">💥 프로젝트 ${k} 멈춤! X ${need}이 필요한데 지금은 X ${have[0]}입니다.</div><div class="say q">새 프로젝트를 설치했더니 예전 프로젝트가 망가졌습니다 — 이것이 <b>의존성 지옥</b>입니다. 위에서 <b>🚪 프로젝트마다 작업실</b>로 바꿔 다시 해 보세요.</div>`;}}
+function envReset(){ins={A:false,B:false};order=[];$('#envMsg').innerHTML='';drawRooms();}
+$('#insA').onclick=()=>install('A');$('#insB').onclick=()=>install('B');
+$('#runA').onclick=()=>runP('A');$('#runB').onclick=()=>runP('B');$('#envReset').onclick=envReset;
+$('#envG').onclick=()=>{mode='g';$('#envG').classList.add('on');$('#envV').classList.remove('on');envReset();};
+$('#envV').onclick=()=>{mode='v';$('#envV').classList.add('on');$('#envG').classList.remove('on');envReset();};
+
+/* ===== ③ 명령 ===== */
+const CMDS={venv:{list:[['① 작업실 만들기','python -m venv .venv'],['② 켜기 (Windows)','.venv\\Scripts\\activate'],['② 켜기 (Mac·리눅스)','source .venv/bin/activate'],['③ 켜진 작업실에 설치','pip install numpy']],
+   note:'<b>pip</b>은 파이썬 기본 설치 도구입니다. 작업실이 켜져 있는 동안 설치한 라이브러리는 <b>그 작업실에만</b> 들어갑니다.'},
+  conda:{list:[['① 작업실 만들기','conda create -n myai python=3.11'],['② 켜기','conda activate myai'],['③ 켜진 작업실에 설치','conda install numpy']],
+   note:'<b>아나콘다</b>는 파이썬과 과학 계산 라이브러리를 한꺼번에 설치해 주는 묶음 도구(도구상자 통째로!)이고, 안의 <b>conda</b>가 작업실 만들기와 설치를 맡습니다. pip이든 conda든, 중요한 것은 <b>어느 작업실 안에서 설치하느냐</b>입니다.'}};
+function drawCmds(k){$('#cmds').innerHTML=CMDS[k].list.map(([t,c])=>`<div class="cmd"><code><span class="k">${t}</span>${esc(c)}</code><button data-c="${esc(c)}">복사</button></div>`).join('');$('#cmdNote').innerHTML=CMDS[k].note;
+  $$('#cmds button').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.c);toast('복사했습니다');}catch(e){toast('길게 눌러 복사하세요');}});}
+$$('[data-k]').forEach(b=>b.onclick=()=>{$$('[data-k]').forEach(x=>x.classList.toggle('on',x===b));drawCmds(b.dataset.k);});
+
+/* ===== ③ VS Code ===== */
+const INTS=[['Python 3.12 (전역 · 내 컴퓨터)',false],['myai (작업실 · 넘파이 설치함)',true],['old-proj (다른 작업실)',false]];
+$('#interp').innerHTML=INTS.map((x,i)=>`<button data-i="${i}">🐍 ${x[0]}</button>`).join('');
+$$('#interp button').forEach(b=>b.onclick=async()=>{const x=INTS[+b.dataset.i];$$('#interp button').forEach(y=>y.className='');b.className=x[1]?'right':'wrong';
+  $('#sbI').textContent='🐍 '+x[0].split(' (')[0];$('#term').textContent='> python main.py';await sleep(450);
+  if(x[1]){$('#term').textContent='> python main.py\n10';vib(30);$('#vscMsg').innerHTML='<div class="res g">✅ 넘파이를 설치한 그 작업실의 파이썬을 골랐더니 바로 됩니다. (0+1+2+3+4 = 10)</div>';}
+  else{vib(80);$('#term').textContent="> python main.py\nModuleNotFoundError: No module named 'numpy'";
+    $('#vscMsg').innerHTML='<div class="res r">😱 "분명히 설치했는데 불러올 수 없다"! 넘파이는 <b>myai</b> 작업실에 있는데, VS Code는 <b>엉뚱한 작업실</b>의 파이썬을 보고 있습니다.</div><div class="say">🔎 이런 오류가 나면 먼저 <b>어느 작업실의 파이썬을 보고 있는지</b>부터 확인하세요. 대부분 이것으로 풀립니다.</div>';}});
+
+/* ===== ④ 나의 예 ===== */
+const KEY='pybaton.mine';let mine=[];try{mine=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(mine))mine=[];}catch(e){mine=[];}
+function saveMine(){try{localStorage.setItem(KEY,JSON.stringify(mine));}catch(e){}}
+function drawMine(){$('#mine').innerHTML=mine.length?mine.map((m,i)=>`<div><span>🎼 ${esc(m)}</span><button data-d="${i}" aria-label="지우기">✕</button></div>`).join(''):'<p class="note">예: 엘리베이터 버튼, 자동차 운전대, 지도 앱의 길 찾기…</p>';
+  $$('#mine button').forEach(b=>b.onclick=()=>{mine.splice(+b.dataset.d,1);saveMine();drawMine();});}
+$('#myAdd').onclick=()=>{const v=$('#myIn').value.trim();if(!v)return;mine.unshift(v);mine=mine.slice(0,30);saveMine();$('#myIn').value='';drawMine();toast('지휘자와 연주자를 하나 더 찾았습니다');};
+$('#myIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('#myAdd').click();});
+
+/* ===== 탭 ===== */
+function show(t){$$('.tabs button').forEach(x=>x.classList.toggle('on',x.dataset.tab===t));['t1','t2','t3','t4'].forEach(k=>$('#tab-'+k).hidden=k!==t);window.scrollTo(0,0);}
+$$('.tabs button').forEach(b=>b.onclick=()=>show(b.dataset.tab));
+drawProg();drawVals();raceLabels();hTime();drawRooms();drawCmds('venv');drawMine();
+})();
+</script>
+</body>
+</html>
